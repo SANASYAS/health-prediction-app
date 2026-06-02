@@ -1,0 +1,24 @@
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Hidden Environment Variables / Access Tokens
+.env
+
+# Python caching files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Local Database & SQLite temporary files
+data/patients.db
+*.db-journal
+*.db-wal
+
+# IDE / Editor folders
+.vscode/
+.idea/
