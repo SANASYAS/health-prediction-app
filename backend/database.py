@@ -29,8 +29,8 @@ def create_table():
     try:
         cursor.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_patients_email ON patients(email);")
     except sqlite3.OperationalError as e:
-        print(f"⚠️ Warning during schema adjustment: {e}")
-        print("💡 Tip: If you have matching duplicate emails inside the DB table right now, clean them up or delete the file 'data/patients.db' to restart clean!")
+        print(f"Warning during schema adjustment: {e}")
+        print("Tip: If you have matching duplicate emails inside the DB table right now, clean them up or delete the file 'data/patients.db' to restart clean!")
 
     conn.commit()
     conn.close()
