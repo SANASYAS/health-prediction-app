@@ -508,21 +508,21 @@ with tab2:
     with col1:
         full_name_input = st.text_input("Full Name", placeholder="Enter full name", key=f"add_name_{st.session_state['form_reset_id']}")
         
-        # Dynamic Row Shrink Execution Layout for DOB Box
+        
         dob_layout = st.columns([0.93, 0.07]) if dob_warning else st.columns([1.0])
         with dob_layout[0]:
             dob_input = st.text_input("Date of Birth (DD.MM.YYYY )", placeholder="e.g.,01.01.2000", key=f"add_dob_{st.session_state['form_reset_id']}")
         if dob_warning:
             with dob_layout[1]:
-                st.markdown(f'<div class="inline-red-badge-align"><span title="⚠️ {dob_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="inline-red-badge-align"><span title=" {dob_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
 
-        # Dynamic Row Shrink Execution Layout for Email Box
+
         email_layout = st.columns([0.93, 0.07]) if email_warning else st.columns([1.0])
         with email_layout[0]:
             email_input = st.text_input("Email Address", placeholder="example@gmail.com", key=f"add_email_{st.session_state['form_reset_id']}")
         if email_warning:
             with email_layout[1]:
-                st.markdown(f'<div class="inline-red-badge-align"><span title="⚠️ {email_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="inline-red-badge-align"><span title=" {email_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
 
     with col2:
         glucose = st.number_input("Glucose", min_value=0.0, step=1.0, value=0.0, key=f"add_glucose_{st.session_state['form_reset_id']}")
@@ -543,18 +543,21 @@ with tab2:
     if submitted:
         if not full_name_input.strip():
             st.error("Full Name is required.")
-        elif dob_warning:
-            if is_future_dob:
-                st.error("DOB cannot be set in future.Please enter valid DOB")
-            else:
-                st.error("The date of birth entered does not exist")
-        elif email_warning:
-            st.error("Please enter valid email address")
         else:
+         
             existing_emails = [str(p[3]).strip().lower() for p in global_patients_pool]
-
+            
             if email_input.strip().lower() in existing_emails:
                 st.error(f"The email address '{email_input}' is already registered to another patient record.")
+            
+        
+            elif dob_warning:
+                if is_future_dob:
+                    st.error("DOB cannot be set in future.Please enter valid DOB")
+                else:
+                    st.error("The date of birth entered does not exist")
+            elif email_warning:
+                st.error("Please enter valid email address")
             else:
                 valid, message = validate_patient_data(
                     email_input,
@@ -574,6 +577,7 @@ with tab2:
                     else:
                         st.error(message)
                 else:
+                    
                     prediction = predict_health_risk(glucose, haemoglobin, cholesterol)
                     remark = generate_health_remark(prediction, glucose, haemoglobin, cholesterol)
 
@@ -594,7 +598,6 @@ with tab2:
                     
                     st.session_state["form_reset_id"] += 1
                     st.rerun()
-
     st.markdown('</div>', unsafe_allow_html=True)
 
 
@@ -683,9 +686,6 @@ with tab4:
 
     ids = get_patient_ids()
 
-    # if "update_success_msg" in st.session_state:
-    #     st.success(st.session_state["update_success_msg"])
-    #     del st.session_state["update_success_msg"]
 
     if not ids:
         st.warning("No records available.")
@@ -694,7 +694,7 @@ with tab4:
         patient = get_patient_by_id(patient_id)
 
         if patient:
-            # Setup stable default values inside state memory mapping blocks
+        
             if f"up_name_{patient_id}" not in st.session_state:
                 st.session_state[f"up_name_{patient_id}"] = str(patient[1])
                 st.session_state[f"up_dob_{patient_id}"] = str(patient[2])
@@ -703,11 +703,10 @@ with tab4:
                 st.session_state[f"up_hb_{patient_id}"] = float(patient[5])
                 st.session_state[f"up_chol_{patient_id}"] = float(patient[6])
 
-            # Sync current typed keystrokes for validation rules
             up_dob = st.session_state.get(f"up_dob_{patient_id}", "")
             up_email = st.session_state.get(f"up_email_{patient_id}", "")
 
-            # --- Live Update DOB Checks ---
+     
             up_dob_warning = ""
             is_up_future_dob = False
             if up_dob.strip():
@@ -725,7 +724,7 @@ with tab4:
                 except ValueError:
                     up_dob_warning = "The date of birth entered does not exist"
 
-            # --- Live Update Email Checks ---
+     
             up_email_warning = ""
             if up_email.strip():
                 email_clean = up_email.strip().lower()
@@ -741,21 +740,21 @@ with tab4:
             with col1:
                 full_name_input = st.text_input("Full Name", key=f"up_name_{patient_id}")
                 
-                # Dynamic row shrink functionality for Update DOB Field
+              
                 up_dob_layout = st.columns([0.93, 0.07]) if up_dob_warning else st.columns([1.0])
                 with up_dob_layout[0]:
                     dob_input = st.text_input("Date of Birth (DD.MM.YYYY )", placeholder="e.g.,01.01.2000", key=f"up_dob_{patient_id}")
                 if up_dob_warning:
                     with up_dob_layout[1]:
-                        st.markdown(f'<div class="inline-red-badge-align"><span title="⚠️ {up_dob_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
+                        st.markdown(f'<div class="inline-red-badge-align"><span title=" {up_dob_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
 
-                # Dynamic row shrink functionality for Update Email Field
+               
                 up_email_layout = st.columns([0.93, 0.07]) if up_email_warning else st.columns([1.0])
                 with up_email_layout[0]:
                     email_input = st.text_input("Email Address", key=f"up_email_{patient_id}")
                 if up_email_warning:
                     with up_email_layout[1]:
-                        st.markdown(f'<div class="inline-red-badge-align"><span title="⚠️ {up_email_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
+                        st.markdown(f'<div class="inline-red-badge-align"><span title=" {up_email_warning}" style="background-color: #dc2626; color: white; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; justify-content: center; align-items: center; font-weight: 800; cursor: help; font-size: 0.85rem;">i</span></div>', unsafe_allow_html=True)
 
             with col2:
                 glucose_input = st.number_input("Glucose", min_value=0.0, step=1.0, key=f"up_glucose_{patient_id}")
@@ -779,18 +778,18 @@ with tab4:
                 elif up_email_warning:
                     st.error("Please enter valid email address")
                 else:
-                    # Gather all existing emails except the current patient's original email
+                
                     other_emails = [
                         str(p[3]).strip().lower() 
                         for p in global_patients_pool 
                         if str(p[3]).strip().lower() != str(patient[3]).strip().lower()
                     ]
 
-                    # Intercept and block submission if the email belongs to someone else
+            
                     if email_input.strip().lower() in other_emails:
                         st.error(f"The email address '{email_input}' is already registered to another patient record.")
                     else:
-                        # FIXED: This execution scope is now aligned so that 'valid' and 'message' are visible downstream
+                    
                         valid, message = validate_patient_data(
                             email_input,
                             str(dob_input),
@@ -824,7 +823,6 @@ with tab4:
                                 remark
                             )
 
-                            # Clear temporary cached update fields to load refreshed data
                             del st.session_state[f"up_name_{patient_id}"]
                             del st.session_state[f"up_dob_{patient_id}"]
                             del st.session_state[f"up_email_{patient_id}"]
@@ -859,10 +857,10 @@ with tab5:
         if patient:
             st.warning(f"You are about to delete patient: {patient[1]} (ID: {patient[0]}).")
 
-            # Execution button trigger
+      
             delete_clicked = st.button("Delete Patient", key="delete_btn")
             
-            # FIXED: Displays the success validation block directly below the delete button element
+            
             if "delete_success_msg" in st.session_state:
                 st.success(st.session_state["delete_success_msg"])
                 del st.session_state["delete_success_msg"]
